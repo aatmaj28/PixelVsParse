@@ -83,6 +83,39 @@ for m in A B C1 C2; do .venv/bin/python -m eval.score_retrieval --method $m; don
 
 On a 16 GB machine, run the GPU steps one at a time: when B's summary embedding and D's build shared the GPU, one 64-page part of D ran ~9x slower.
 
+### Company metadata setting
+
+The company filter needs the company known upfront. The metadata setting
+puts the company identity inside the system instead: `metadata.py` builds
+company, year, quarter and document type for every PDF from its file name,
+maps the names people actually write in questions (American Express / AMEX,
+Johnson & Johnson / JnJ / J&J, Best Buy, MGM Resorts, Ulta Beauty) to the
+company key with word-boundary matching, and `docs_for_question()` returns
+that company's PDFs for the existing `docs` filter. A question naming no
+company searches the whole corpus.
+
+Company extraction on the 60 questions: 59 correct, 0 wrong, 1 naming no
+company (`fb_00601`, which is the whole gap to the company filter).
+
+Retrieval hit@5, from the stored result rows:
+
+| Setting | C1 open | C1 metadata | C1 filter | C2 open | C2 metadata | C2 filter |
+|---|---:|---:|---:|---:|---:|---:|
+| hit@5 | 31/60 (51.7%) | 37/60 (61.7%) | 38/60 (63.3%) | 33/60 (55.0%) | 42/60 (70.0%) | 43/60 (71.7%) |
+
+```bash
+# score the metadata setting from the stored open/company-filter rows
+.venv/bin/python -m eval.evaluate_metadata --variant c1
+.venv/bin/python -m eval.evaluate_metadata --variant c2
+# verify live against a built index (exact top-5 match on 60/60)
+.venv/bin/python -m eval.verify_metadata_live --variant c1
+.venv/bin/python -m eval.verify_metadata_live --variant c2
+```
+
+The evaluate script fails loudly if extraction ever returns a wrong company
+or the metadata PDFs stop matching the company-filter searched docs, rather
+than copying a row built from the question's gold doc.
+
 ### Answers
 
 Company-filter setting only. Method E fuses B's and C2's stored top-20 rankings (Reciprocal Rank Fusion, k = 60; `methods/hybrid/hybrid.py`, scored with `eval.score_retrieval --method E`). The reader and the judge are `claude-sonnet-5-6` (needs `ANTHROPIC_API_KEY` in the environment or a git-ignored `.env`); every call is cached in `indexes/llm_cache/`, so reruns are free.
