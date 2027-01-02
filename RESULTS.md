@@ -117,6 +117,17 @@ Open corpus means every method searches all 13 PDFs. Gold pages are FinanceBench
 
 Examples: [results/figures/example_chart.png](results/figures/example_chart.png) (chart_03: Text RAG returns a 10-K text page and says NOT FOUND; PixelRAG + LoRA returns the pie-chart slide and answers 22%) and [results/figures/example_wrong_company.png](results/figures/example_wrong_company.png) (open corpus, fb_00585: a Boeing tax question, where PixelRAG's top page is J&J's tax-rate table). There are more in [results/examples/](results/examples/).
 
+## Community contributions
+
+**Company metadata retrieval**, by [Abdullah Mirza](https://github.com/Abdullah3021-ace) ([#1](https://github.com/aatmaj28/PixelVsParse/pull/1)). The company is read from the question text (word-boundary matching on company names and common aliases such as AMEX or J&J), and retrieval searches only that company's PDFs. A question that names no company searches the whole corpus. No company has to be given upfront, and no extra model calls are made. These are retrieval results only; answers were not rerun.
+
+| PixelRAG + LoRA (C2), out of 60 | Open corpus | Company metadata | Company filter (told the company) |
+|---|---:|---:|---:|
+| hit@5 | 33 | **42** | 43 |
+| Top page from the wrong company | 14 | **1** | 0 |
+
+For PixelRAG without the LoRA (C1), hit@5 rises from 31 to 37 (38 with the filter), and wrong-company top pages fall from 12 to 1. The company is found for 59 of 60 questions, with none wrong. The one question that names no company (fb_00601) is the whole gap to the company filter. How to run it: [README](README.md#company-metadata-setting).
+
 ## Limitations
 
 - **60 questions.** Most 95% confidence intervals span 20 to 30 points. Only one comparison has p < 0.05, and none survives a multiple-comparison correction. Treat the ranking as suggestive.

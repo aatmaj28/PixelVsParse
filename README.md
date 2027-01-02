@@ -137,6 +137,10 @@ Company-filter setting only. Method E fuses B's and C2's stored top-20 rankings 
 .venv/bin/python -W ignore -m eval.make_figures                # results/figures/
 ```
 
+## Community contributions
+
+- **Company metadata retrieval**, by [Abdullah Mirza](https://github.com/Abdullah3021-ace) ([#1](https://github.com/aatmaj28/PixelVsParse/pull/1)). It reads the company from the question text and searches only that company's PDFs, so no company has to be given upfront. With PixelRAG + LoRA, the top page comes from the wrong company in 1 of 60 questions instead of 14, and hit@5 rises from 33/60 to 42/60, close to the 43/60 of the company filter, which is told the company. Details: [Company metadata setting](#company-metadata-setting) and [RESULTS.md](RESULTS.md#community-contributions).
+
 ## Licence
 
 The MIT licence in [LICENSE](LICENSE) covers the code written for this project: `methods/`, `eval/`, `data/scripts/` and the shell scripts. It does not cover:
